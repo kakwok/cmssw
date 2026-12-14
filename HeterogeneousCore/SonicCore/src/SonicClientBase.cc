@@ -1,3 +1,4 @@
+#include <unistd.h>
 #include "HeterogeneousCore/SonicCore/interface/SonicClientBase.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/ParameterSet/interface/allowedValues.h"
@@ -61,6 +62,7 @@ void SonicClientBase::finish(bool success, std::exception_ptr eptr) {
   }
   if (holder_) {
     holder_->doneWaiting(eptr);
+    usleep(50);  // DO NOT MERGE: widen the window between doneWaiting() and holder_.reset()
     holder_.reset();
   } else if (eptr)
     std::rethrow_exception(eptr);
